@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Movie API Tester</title>
+    <style>
+      :root {
+        --green: #1d9e75;
+        --green-dark: #0f6e56;
+        --green-bg: #eaf3de;
+        --green-text: #27500a;
+        --red: #e24b4a;
+        --red-bg: #fcebeb;
+        --red-text: #791f1f;
+        --amber-bg: #faeeda;
+        --amber-text: #633806;
+        --blue-bg: #e6f1fb;
+        --blue-text: #0c447c;
+        --bg: #f8f8f6;
+        --surface: #fff;
+        --border: #e0dfd8;
+        --text: #1a1a1a;
+        --muted: #666;
+        --radius: 10px;
+        --mono: "Courier New", monospace;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: var(--mono);
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      .container {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+      }
+      h1 {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .subtitle {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+      }
+      .config-grid {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        gap: 8px;
+        align-items: center;
+      }
+      .config-grid label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .config-grid input {
+        font-family: var(--mono);
+        font-size: 13px;
+        padding: 7px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--text);
+        width: 100%;
+      }
+      .config-grid input:focus {
+        outline: 2px solid var(--green);
+        outline-offset: -1px;
+      }
+      .btn-row {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        padding: 9px 18px;
+        border-radius: 6px;
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+      }
+      .btn-primary {
+        background: var(--green);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: var(--green-dark);
+      }
+      .btn-primary:disabled {
+        background: #aaa;
+        cursor: not-allowed;
+      }
+      .btn-secondary {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+      .btn-secondary:hover {
+        background: var(--bg);
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 1rem;
+      }
+      .stat {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px;
+        text-align: center;
+      }
+      .stat-num {
+        font-size: 26px;
+        font-weight: 700;
+      }
+      .stat-label {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .c-total {
+        color: var(--text);
+      }
+      .c-pass {
+        color: var(--green);
+      }
+      .c-fail {
+        color: var(--red);
+      }
+      .c-skip {
+        color: #ba7517;
+      }
+      .progress-wrap {
+        background: var(--border);
+        border-radius: 3px;
+        height: 5px;
+        margin-bottom: 1rem;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        background: var(--green);
+        border-radius: 3px;
+        transition: width 0.35s ease;
+        width: 0;
+      }
+      .section-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 8px 0 4px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 2px;
+      }
+      .ep-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 0;
+        border-bottom: 1px solid #f0efe8;
+        font-size: 13px;
+        flex-wrap: wrap;
+      }
+      .ep-row:last-child {
+        border-bottom: none;
+      }
+      .method {
+        font-size: 10px;
+        font-weight: 700;
+        min-width: 34px;
+        text-align: center;
+        padding: 3px 5px;
+        border-radius: 4px;
+      }
+      .m-GET {
+        background: var(--blue-bg);
+        color: var(--blue-text);
+      }
+      .m-POST {
+        background: var(--green-bg);
+        color: var(--green-text);
+      }
+      .m-PUT {
+        background: var(--amber-bg);
+        color: var(--amber-text);
+      }
+      .m-DEL {
+        background: var(--red-bg);
+        color: var(--red-text);
+      }
+      .ep-name {
+        flex: 1;
+        min-width: 150px;
+      }
+      .badge {
+        font-size: 11px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .b-wait {
+        background: #f0efe8;
+        color: var(--muted);
+      }
+      .b-run {
+        background: var(--blue-bg);
+        color: var(--blue-text);
+      }
+      .b-pass {
+        background: var(--green-bg);
+        color: var(--green-text);
+      }
+      .b-fail {
+        background: var(--red-bg);
+        color: var(--red-text);
+      }
+      .b-skip {
+        background: var(--amber-bg);
+        color: var(--amber-text);
+      }
+      .code {
+        font-size: 11px;
+        color: var(--muted);
+        min-width: 40px;
+        text-align: right;
+      }
+      .toggle-btn {
+        background: none;
+        border: none;
+        font-size: 11px;
+        color: var(--muted);
+        cursor: pointer;
+        font-family: var(--mono);
+        padding: 0 4px;
+        display: none;
+      }
+      .toggle-btn:hover {
+        color: var(--text);
+      }
+      .detail-panel {
+        background: #f5f4f0;
+        border-left: 3px solid var(--border);
+        border-radius: 0 6px 6px 0;
+        padding: 10px 12px;
+        font-size: 12px;
+        font-family: var(--mono);
+        color: #444;
+        white-space: pre-wrap;
+        word-break: break-all;
+        max-height: 200px;
+        overflow-y: auto;
+        display: none;
+        margin: 4px 0 6px 42px;
+        line-height: 1.5;
+      }
+      .detail-panel.pass-panel {
+        border-left-color: var(--green);
+      }
+      .detail-panel.fail-panel {
+        border-left-color: var(--red);
+      }
+      .log-card {
+        background: #1a1a1a;
+        border-radius: var(--radius);
+        padding: 1rem;
+        color: #a0ffa0;
+        font-size: 12px;
+        font-family: var(--mono);
+        min-height: 80px;
+        max-height: 260px;
+        overflow-y: auto;
+        white-space: pre;
+        line-height: 1.6;
+        margin-top: 1rem;
+      }
+      .log-label {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .ctx-card {
+        background: #f0f9f5;
+        border: 1px solid #b2dece;
+        border-radius: var(--radius);
+        padding: 10px 14px;
+        font-size: 11px;
+        font-family: var(--mono);
+        color: #1a4a36;
+        margin-bottom: 1rem;
+        display: none;
+      }
+      .ctx-title {
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🎬 Movie API Tester</h1>
+      <p class="subtitle">
+        Saari endpoints ek sath test karo — automatically login, token capture,
+        aur chained requests
+      </p>
+
+      <div class="card">
+        <div class="config-grid">
+          <label>Base URL</label>
+          <input id="baseUrl" value="http://localhost:5000/api" />
+          <label>Email</label>
+          <input id="email" value="apitest_xyz99@test.com" />
+          <label>Password</label>
+          <input id="pass" type="text" value="Test@12345!" />
+          <label>JWT Token</label>
+          <input
+            id="token"
+            placeholder="Auto-filled after login..."
+            readonly
+            style="font-size: 11px; color: #888"
+          />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="runBtn" onclick="runAll()">
+            ▶ Run All Tests
+          </button>
+          <button class="btn btn-secondary" onclick="resetAll()">
+            ↺ Reset
+          </button>
+          <button class="btn btn-secondary" onclick="copyLog()">
+            ⊕ Copy Log
+          </button>
+        </div>
+      </div>
+
+      <div class="ctx-card" id="ctxCard">
+        <div class="ctx-title">🔗 Captured Context (live)</div>
+        <div id="ctxDisplay"></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num c-total" id="s-total">0</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num c-pass" id="s-pass">0</div>
+          <div class="stat-label">Passed ✓</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num c-fail" id="s-fail">0</div>
+          <div class="stat-label">Failed ✗</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num c-skip" id="s-skip">0</div>
+          <div class="stat-label">Skipped —</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress"></div>
+      </div>
+      <div id="sections"></div>
+      <div class="log-label">Live Log</div>
+      <div class="log-card" id="log">Tests start honay ka intezaar hai...</div>
+    </div>
+
+    <script>
+      // ─── Test Definitions ─────────────────────────────────────────────────────
+      const TESTS = [
+        {
+          group: "Auth",
+          items: [
+            {
+              id: "register",
+              method: "POST",
+              name: "Register",
+              path: "/auth/register",
+              body: (c) => ({
+                username: "apitestuser19",
+                email: c.email,
+                password: c.pass,
+              }),
+              onSuccess: (d, c) => {
+                if (d.token) {
+                  c.token = d.token;
+                  setTokenField(d.token);
+                }
+              },
+            },
+            {
+              id: "login",
+              method: "POST",
+              name: "Login",
+              path: "/auth/login",
+              body: (c) => ({ email: c.email, password: c.pass }),
+              onSuccess: (d, c) => {
+                if (d.token) {
+                  c.token = d.token;
+                  setTokenField(d.token);
+                }
+              },
+            },
+            {
+              id: "me",
+              method: "GET",
+              name: "Me (Current User)",
+              path: "/auth/me",
+              auth: true,
+            },
+          ],
+        },
+
+        {
+          group: "Movies",
+          items: [
+            {
+              id: "popular",
+              method: "GET",
+              name: "Popular Movies",
+              path: "/movies/popular",
+              auth: true,
+              // Capture first movie's id + title for watchlist/ratings tests
+              onSuccess: (d, c) => {
+                const arr = Array.isArray(d)
+                  ? d
+                  : d.movies || d.data || d.results || [];
+                if (arr.length > 0) {
+                  const m = arr[0];
+                  c.movieId = m.movieId || m.id || m._id || 1;
+                  c.movieTitle = m.title || m.name || "Test Movie";
+                  updateCtx(c);
+                }
+              },
+            },
+            {
+              id: "search",
+              method: "GET",
+              name: "Search Movies",
+              path: "/movies/search?q=action",
+              auth: true,
+            },
+            // Route is /recommend not /recommendations
+            {
+              id: "reco",
+              getPath: (c) =>
+                c.movieTitle
+                  ? `/movies/recommend?title=${encodeURIComponent(c.movieTitle)}&n=5&type=hybrid`
+                  : null,
+              skipIf: (c) => !c.movieTitle,
+              skipReason: "Popular Movies se title capture nahi hua",
+              auth: true,
+            },
+            {
+              id: "genres",
+              method: "GET",
+              name: "Genres",
+              path: "/movies/genres",
+              auth: true,
+              onSuccess: (d, c) => {
+                const arr = Array.isArray(d) ? d : d.genres || d.data || [];
+                if (arr.length > 0) {
+                  // genres might be strings like "Action" or objects
+                  const g = arr[0];
+                  c.genreName =
+                    typeof g === "string"
+                      ? g
+                      : g.name || g.genre || g._id || "Action";
+                  updateCtx(c);
+                }
+              },
+            },
+            // Route is /genre?genre=X  (query param, not path param)
+            {
+              id: "bygenre",
+              getPath: (c) =>
+                c.genreName
+                  ? `/movies/genre?name=${encodeURIComponent(c.genreName)}&limit=10`
+                  : "/movies/genre?name=Action",
+              auth: true,
+            },
+            {
+              id: "detail",
+              method: "GET",
+              name: "Movie Detail",
+              getPath: (c) =>
+                c.movieId ? `/movies/${c.movieId}` : "/movies/1",
+              auth: true,
+            },
+          ],
+        },
+
+        {
+          group: "Watchlist",
+          items: [
+            {
+              id: "getwl",
+              method: "GET",
+              name: "Get Watchlist",
+              path: "/watchlist",
+              auth: true,
+            },
+            // Send movieId (number) + title (string) — both required by controller
+            {
+              id: "addwl",
+              method: "POST",
+              name: "Add to Watchlist",
+              path: "/watchlist",
+              auth: true,
+              body: (c) => ({
+                movieId: Number(c.movieId) || 1,
+                title: c.movieTitle || "Test Movie",
+                status: "want_to_watch",
+              }),
+              onSuccess: (d, c) => {
+                // item._id or item.movieId for update/delete
+                const item = d.item || d;
+                c.wlMovieId = item.movieId || Number(c.movieId) || 1;
+                updateCtx(c);
+              },
+            },
+            // PUT /watchlist/:movieId  — status must be want_to_watch | watching | watched
+            {
+              id: "updwl",
+              method: "PUT",
+              name: "Update Watchlist Status",
+              getPath: (c) =>
+                c.wlMovieId ? `/watchlist/${c.wlMovieId}` : null,
+              skipIf: (c) => !c.wlMovieId,
+              skipReason: "Add to Watchlist se movieId nahi mili",
+              body: () => ({ status: "watched" }),
+              auth: true,
+            },
+            // DELETE /watchlist/:movieId
+            {
+              id: "delwl",
+              method: "DEL",
+              name: "Remove from Watchlist",
+              getPath: (c) =>
+                c.wlMovieId ? `/watchlist/${c.wlMovieId}` : null,
+              skipIf: (c) => !c.wlMovieId,
+              skipReason: "Add to Watchlist se movieId nahi mili",
+              auth: true,
+            },
+          ],
+        },
+
+        {
+          group: "Ratings",
+          items: [
+            {
+              id: "getrat",
+              method: "GET",
+              name: "Get My Ratings",
+              path: "/ratings",
+              auth: true,
+            },
+            // Send movieId (number) + title (string) + rating (0.5-5) — all required
+            {
+              id: "rate",
+              method: "POST",
+              name: "Rate Movie",
+              path: "/ratings",
+              auth: true,
+              body: (c) => ({
+                movieId: Number(c.movieId) || 1,
+                title: c.movieTitle || "Test Movie",
+                rating: 4,
+                review: "Great movie! (API tester)",
+              }),
+              onSuccess: (d, c) => {
+                const doc = d.rating || d;
+                c.ratingMovieId = doc.movieId || Number(c.movieId) || 1;
+                updateCtx(c);
+              },
+            },
+            // DELETE /ratings/:movieId
+            {
+              id: "delrat",
+              method: "DEL",
+              name: "Delete Rating",
+              getPath: (c) =>
+                c.ratingMovieId ? `/ratings/${c.ratingMovieId}` : null,
+              skipIf: (c) => !c.ratingMovieId,
+              skipReason: "Rate Movie se movieId nahi mili",
+              auth: true,
+            },
+          ],
+        },
+      ];
+
+      // ─── State ────────────────────────────────────────────────────────────────
+      let ctx = {};
+      let states = {};
+      let logLines = [];
+
+      function setTokenField(t) {
+        const el = document.getElementById("token");
+        el.value = t.substring(0, 40) + "...";
+        el.style.color = "#1D9E75";
+      }
+
+      function updateCtx(c) {
+        const card = document.getElementById("ctxCard");
+        const display = document.getElementById("ctxDisplay");
+        card.style.display = "block";
+        const keys = [
+          "movieId",
+          "movieTitle",
+          "genreName",
+          "wlMovieId",
+          "ratingMovieId",
+        ];
+        display.textContent = keys
+          .filter((k) => c[k])
+          .map((k) => `${k}: ${c[k]}`)
+          .join("   |   ");
+      }
+
+      // ─── UI Builder ───────────────────────────────────────────────────────────
+      function buildUI() {
+        const container = document.getElementById("sections");
+        container.innerHTML = "";
+        TESTS.forEach((group) => {
+          const sec = document.createElement("div");
+          sec.className = "card";
+          sec.style.padding = "0.75rem 1.25rem";
+          let html = `<div class="section-label">${group.group}</div>`;
+          group.items.forEach((t) => {
+            states[t.id] = "wait";
+            html += `
+        <div class="ep-row" id="row-${t.id}">
+          <span class="method m-${t.method}">${t.method}</span>
+          <span class="ep-name">${t.name}</span>
+          <span class="code" id="code-${t.id}"></span>
+          <span class="badge b-wait" id="badge-${t.id}">—</span>
+          <button class="toggle-btn" id="tbtn-${t.id}" onclick="toggleDetail('${t.id}')">▼ detail</button>
+        </div>
+        <div class="detail-panel" id="detail-${t.id}"></div>`;
+          });
+          sec.innerHTML = html;
+          container.appendChild(sec);
+        });
+        updateStats();
+      }
+
+      function toggleDetail(id) {
+        const d = document.getElementById("detail-" + id);
+        const b = document.getElementById("tbtn-" + id);
+        if (d.style.display === "block") {
+          d.style.display = "none";
+          b.textContent = "▼ detail";
+        } else {
+          d.style.display = "block";
+          b.textContent = "▲ hide";
+        }
+      }
+
+      function setStatus(id, status, code, detail) {
+        states[id] = status;
+        const badge = document.getElementById("badge-" + id);
+        const codeEl = document.getElementById("code-" + id);
+        const tbtn = document.getElementById("tbtn-" + id);
+        const panel = document.getElementById("detail-" + id);
+        const map = {
+          pass: ["b-pass", "✓ pass"],
+          fail: ["b-fail", "✗ fail"],
+          skip: ["b-skip", "— skip"],
+          run: ["b-run", "running..."],
+          wait: ["b-wait", "—"],
+        };
+        const [cls, label] = map[status] || map.wait;
+        badge.className = "badge " + cls;
+        badge.textContent = label;
+        if (code) codeEl.textContent = code;
+        if (detail) {
+          panel.textContent = detail;
+          panel.className =
+            "detail-panel " +
+            (status === "pass"
+              ? "pass-panel"
+              : status === "fail"
+                ? "fail-panel"
+                : "");
+          tbtn.style.display = "inline";
+        }
+        updateStats();
+      }
+
+      function updateStats() {
+        const all = Object.values(states);
+        const pass = all.filter((s) => s === "pass").length;
+        const fail = all.filter((s) => s === "fail").length;
+        const skip = all.filter((s) => s === "skip").length;
+        document.getElementById("s-total").textContent = all.length;
+        document.getElementById("s-pass").textContent = pass;
+        document.getElementById("s-fail").textContent = fail;
+        document.getElementById("s-skip").textContent = skip;
+        const done = pass + fail + skip;
+        document.getElementById("progress").style.width =
+          (done / all.length) * 100 + "%";
+      }
+
+      function addLog(msg) {
+        logLines.push(msg);
+        const el = document.getElementById("log");
+        if (el.textContent === "Tests start honay ka intezaar hai...")
+          el.textContent = "";
+        el.textContent += msg + "\n";
+        el.scrollTop = el.scrollHeight;
+      }
+
+      // ─── Test Runner ──────────────────────────────────────────────────────────
+      async function runTest(t) {
+        const base = document
+          .getElementById("baseUrl")
+          .value.replace(/\/$/, "");
+
+        if (t.skipIf && t.skipIf(ctx)) {
+          setStatus(
+            t.id,
+            "skip",
+            "",
+            `Skipped: ${t.skipReason || "condition met"}`,
+          );
+          addLog(`⊘ SKIP   ${t.name}  →  ${t.skipReason || ""}`);
+          return;
+        }
+
+        setStatus(t.id, "run");
+        const path = t.getPath ? t.getPath(ctx) : t.path;
+        if (!path) {
+          setStatus(t.id, "skip", "", "Path resolve nahi hua");
+          addLog(`⊘ SKIP   ${t.name}  →  path unavailable`);
+          return;
+        }
+
+        const url = base + path;
+        const method = t.method === "DEL" ? "DELETE" : t.method;
+        const headers = { "Content-Type": "application/json" };
+        if (t.auth && ctx.token)
+          headers["Authorization"] = `Bearer ${ctx.token}`;
+
+        const opts = { method, headers };
+        if (t.body) opts.body = JSON.stringify(t.body(ctx));
+
+        // Log request body for debugging
+        const bodyPreview = opts.body ? `\nRequest Body: ${opts.body}` : "";
+
+        try {
+          const res = await fetch(url, opts);
+          let json = null,
+            bodyText = "";
+          try {
+            json = await res.json();
+            bodyText = JSON.stringify(json, null, 2);
+          } catch {
+            bodyText = "(non-JSON body)";
+          }
+
+          const ok = res.status >= 200 && res.status < 400;
+          if (ok && t.onSuccess && json) t.onSuccess(json, ctx);
+
+          const detail = `${method} ${url}${bodyPreview}\nStatus: ${res.status} ${res.statusText}\nAuth: ${t.auth ? (ctx.token ? "Bearer ✓" : "NO TOKEN ✗") : "not required"}\n\nResponse:\n${bodyText}`;
+          setStatus(t.id, ok ? "pass" : "fail", res.status, detail);
+          addLog(`${ok ? "✓" : "✗"} ${String(res.status).padEnd(4)} ${t.name}`);
+        } catch (e) {
+          const detail = `${method} ${url}${bodyPreview}\n\nError: ${e.message}\n\nHint: Backend chal raha hai? CORS theek hai?`;
+          setStatus(t.id, "fail", "ERR", detail);
+          addLog(`✗ ERR    ${t.name}  →  ${e.message}`);
+        }
+      }
+
+      async function runAll() {
+        ctx = {
+          email: document.getElementById("email").value,
+          pass: document.getElementById("pass").value,
+          token: "",
+        };
+        document.getElementById("token").value = "";
+        document.getElementById("token").style.color = "#888";
+        document.getElementById("ctxCard").style.display = "none";
+        logLines = [];
+        document.getElementById("log").textContent = "";
+        document.getElementById("runBtn").disabled = true;
+
+        TESTS.forEach((g) =>
+          g.items.forEach((t) => {
+            setStatus(t.id, "wait", "", "");
+            const p = document.getElementById("detail-" + t.id);
+            p.style.display = "none";
+            p.textContent = "";
+            document.getElementById("tbtn-" + t.id).style.display = "none";
+            document.getElementById("code-" + t.id).textContent = "";
+          }),
+        );
+        document.getElementById("progress").style.width = "0%";
+
+        addLog(`=== Test Run  ${new Date().toLocaleTimeString()} ===`);
+        addLog(`Base: ${document.getElementById("baseUrl").value}\n`);
+
+        for (const group of TESTS) {
+          addLog(`── ${group.group} ──`);
+          for (const t of group.items) {
+            await runTest(t);
+            await new Promise((r) => setTimeout(r, 150));
+          }
+          addLog("");
+        }
+
+        const pass = Object.values(states).filter((s) => s === "pass").length;
+        const fail = Object.values(states).filter((s) => s === "fail").length;
+        const skip = Object.values(states).filter((s) => s === "skip").length;
+        addLog(
+          `=== Result: ${pass} passed | ${fail} failed | ${skip} skipped ===`,
+        );
+        document.getElementById("runBtn").disabled = false;
+      }
+
+      function resetAll() {
+        ctx = {};
+        logLines = [];
+        document.getElementById("token").value = "";
+        document.getElementById("token").style.color = "#888";
+        document.getElementById("log").textContent =
+          "Tests start honay ka intezaar hai...";
+        document.getElementById("progress").style.width = "0%";
+        document.getElementById("ctxCard").style.display = "none";
+        TESTS.forEach((g) =>
+          g.items.forEach((t) => {
+            setStatus(t.id, "wait", "", "");
+            const p = document.getElementById("detail-" + t.id);
+            p.style.display = "none";
+            p.textContent = "";
+            document.getElementById("tbtn-" + t.id).style.display = "none";
+            document.getElementById("code-" + t.id).textContent = "";
+          }),
+        );
+      }
+
+      function copyLog() {
+        const text = document.getElementById("log").textContent;
+        navigator.clipboard
+          .writeText(text)
+          .then(() => alert("Log copy ho gaya!"))
+          .catch(() =>
+            alert("Manual copy karo: log area mein Ctrl+A phir Ctrl+C"),
+          );
+      }
+
+      buildUI();
+    </script>
+  </body>
+</html>
