@@ -28,33 +28,67 @@ The project was built as a full-stack demonstration of how modern web developmen
 
 ## ✨ Features
 
-| Feature | Description |
-|---|---|
-| 🔍 **Live Search** | Search movies by title with results ranked by popularity and relevance |
-| 🎯 **AI Recommendations** | Content-based (TF-IDF), collaborative filtering, and hybrid recommendation modes |
-| 🔥 **Popular Now** | Curated list of trending/top-rated titles as a default discovery surface |
-| 🔐 **Authentication** | Secure JWT-based registration and login |
-| 📌 **Watchlist** | Save movies with status tracking — *Want to Watch*, *Watching*, *Watched* |
-| ⭐ **Ratings** | Rate any movie on a 1–10 scale, with saved/updatable ratings per user |
-| ❤️ **Favorites** | Mark and manage favorite titles |
-| 🎨 **Cinematic UI** | Dark-themed, editorial-style interface with detailed movie pages (cast, director, genres, synopsis) |
+| Feature                   | Description                                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------------- |
+| 🔍 **Live Search**        | Search movies by title with results ranked by popularity and relevance                              |
+| 🎯 **AI Recommendations** | Content-based (TF-IDF), collaborative filtering, and hybrid recommendation modes                    |
+| 🔥 **Popular Now**        | Curated list of trending/top-rated titles as a default discovery surface                            |
+| 🔐 **Authentication**     | Secure JWT-based registration and login                                                             |
+| 📌 **Watchlist**          | Save movies with status tracking — _Want to Watch_, _Watching_, _Watched_                           |
+| ⭐ **Ratings**            | Rate any movie on a 1–10 scale, with saved/updatable ratings per user                               |
+| ❤️ **Favorites**          | Mark and manage favorite titles                                                                     |
+| 🎨 **Cinematic UI**       | Dark-themed, editorial-style interface with detailed movie pages (cast, director, genres, synopsis) |
 
 ## 📸 Screenshots
 
 <div align="center">
 
-| Discover | Movie Detail |
-|---|---|
-| Landing / hero search | Full metadata, cast & crew |
+### Discover — Hero Search
 
-| Watchlist | AI Recommendations |
-|---|---|
-| Saved titles with status | "You Might Also Like" — ML powered |
+![Discover Page](screenshots/discover.png)
+
+### Popular Now
+
+![Popular Now](screenshots/popular-now.png)
+
+<table>
+<tr>
+<td width="50%">
+
+**Movie Detail**
+![Movie Detail](screenshots/movie-detail.png)
+
+</td>
+<td width="50%">
+
+**Ratings & Watchlist Actions**
+![Movie Detail Rating](screenshots/movie-detail-rating.png)
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+**My Watchlist**
+![Watchlist](screenshots/watchlist.png)
+
+</td>
+<td width="50%">
+
+**AI Recommendations** — _"You Might Also Like"_
+![Recommendations](screenshots/recommendations.png)
+
+</td>
+</tr>
+</table>
+
+### Sign In
+
+![Sign In](screenshots/sign-in.png)
 
 </div>
 
-> Add screenshots to a `/screenshots` or `/docs/images` folder and reference them here, e.g.:
-> `![Discover Page](docs/images/discover.png)`
+> Screenshots live in the [`/screenshots`](screenshots) folder. Update or add new ones there and reference them the same way, e.g. `![Discover Page](screenshots/discover.png)`.
 
 ## 🏗️ Architecture
 
@@ -130,28 +164,34 @@ Movie-Recommendation-System/
 ### Installation
 
 1. **Clone the repository**
+
    ```bash
    git clone https://github.com/wasay-khanzada/Movie-Recommendation-System.git
    cd Movie-Recommendation-System
    ```
 
 2. **Set up the backend**
+
    ```bash
    cd server
    npm install
    ```
+
    Create a `.env` file in `server/`:
+
    ```env
    PORT=5000
    MONGO_URI=your_mongodb_connection_string
    JWT_SECRET=your_jwt_secret
    TMDB_API_KEY=your_tmdb_api_key
    ```
+
    ```bash
    npm start
    ```
 
 3. **Set up the ML service**
+
    ```bash
    cd ../ml-service
    pip install -r requirements.txt
@@ -159,6 +199,7 @@ Movie-Recommendation-System/
    ```
 
 4. **Set up the frontend**
+
    ```bash
    cd ../client
    npm install
@@ -170,25 +211,28 @@ Movie-Recommendation-System/
 ## 🔌 API Overview
 
 ### Auth
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register a new user |
-| POST | `/api/auth/login` | Authenticate and receive a JWT |
+
+| Method | Endpoint             | Description                    |
+| ------ | -------------------- | ------------------------------ |
+| POST   | `/api/auth/register` | Register a new user            |
+| POST   | `/api/auth/login`    | Authenticate and receive a JWT |
 
 ### Movies & Recommendations
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/movies/search?q=` | Search movies by title |
-| GET | `/api/movies/popular` | Get popular movies |
-| GET | `/api/movies/:id` | Get movie details |
-| GET | `/api/movies/:id/recommendations` | Get content-based / collaborative / hybrid recommendations |
+
+| Method | Endpoint                          | Description                                                |
+| ------ | --------------------------------- | ---------------------------------------------------------- |
+| GET    | `/api/movies/search?q=`           | Search movies by title                                     |
+| GET    | `/api/movies/popular`             | Get popular movies                                         |
+| GET    | `/api/movies/:id`                 | Get movie details                                          |
+| GET    | `/api/movies/:id/recommendations` | Get content-based / collaborative / hybrid recommendations |
 
 ### Watchlist / Ratings / Favorites
-| Method | Endpoint | Description |
-|---|---|---|
-| GET/POST/DELETE | `/api/watchlist` | Manage a user's watchlist |
-| POST/PUT | `/api/ratings` | Save or update a movie rating |
-| POST/DELETE | `/api/favorites` | Toggle a favorite movie |
+
+| Method          | Endpoint         | Description                   |
+| --------------- | ---------------- | ----------------------------- |
+| GET/POST/DELETE | `/api/watchlist` | Manage a user's watchlist     |
+| POST/PUT        | `/api/ratings`   | Save or update a movie rating |
+| POST/DELETE     | `/api/favorites` | Toggle a favorite movie       |
 
 > Full request/response schemas can be documented separately (e.g. via Postman collection or OpenAPI spec).
 
@@ -202,6 +246,7 @@ The ML layer is the project's intellectual core:
 4. Results are returned to the frontend as a ranked recommendation list.
 
 **Methods used:**
+
 - **Content-based filtering** — TF-IDF similarity over movie metadata (genres, cast, keywords, overview).
 - **Collaborative filtering** — recommendations derived from user rating patterns.
 - **Hybrid approach** — blends both scoring methods for richer, more relevant results.
