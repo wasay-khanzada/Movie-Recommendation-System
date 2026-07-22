@@ -14,7 +14,7 @@ A hybrid movie recommendation system combining **content-based (TF-IDF)** and **
 [![Python](https://img.shields.io/badge/ML%20Service-Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/ML%20API-Flask-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 
-[Live Demo](#) · [Report Bug](../../issues) · [Request Feature](../../issues)
+[Report Bug](../../issues) · [Request Feature](../../issues)
 
 </div>
 
